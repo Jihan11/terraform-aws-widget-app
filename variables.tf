@@ -1,15 +1,15 @@
 variable "app_name" {
-  type        = string
-  description = "Application name, used as the bucket prefix."
+  type = string
 }
 
 variable "environment" {
-  type        = string
-  description = "Environment name, such as dev or prod."
+  type = string
 }
 
 variable "tags" {
-  type        = map(string)
-  default     = {}
-  description = "Extra tags. Include cost-center and owner."
+  type = map(string)
+  validation {
+    condition     = alltrue([for k in ["cost_center", "owner"] : contains(keys(var.tags), k)])
+    error_message = "tags must include cost_center and owner."
+  }
 }

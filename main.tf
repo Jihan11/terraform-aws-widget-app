@@ -1,19 +1,6 @@
-terraform {
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = ">= 5.0"
-    }
-  }
-}
-
 resource "aws_s3_bucket" "site" {
-  bucket_prefix = "${lower(var.app_name)}-${var.environment}-"
-
-  tags = merge(var.tags, {
-    app         = var.app_name
-    environment = var.environment
-  })
+  bucket_prefix = "${var.app_name}-${var.environment}-"
+  tags          = merge(var.tags, { module = "terraform-aws-widget-app" })
 }
 
 resource "aws_s3_bucket_public_access_block" "site" {
@@ -22,4 +9,17 @@ resource "aws_s3_bucket_public_access_block" "site" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "site" {
+  bucket = aws_s3_bucket.site.id
+  rule {
+    id     = "cost-tiering"
+    status = "Enabled"
+    filter {}
+    transition {
+      days          = 30
+      storage_class = "STANDARD_IA"
+    }
+  }
 }
